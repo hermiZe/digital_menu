@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class MenuItem extends Model
+{
+    protected $fillable = [
+        'restaurant_id',
+        'category_id',
+        'name',
+        'slug',
+        'price',
+        'ingredients',
+        'description',
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function images()
+    {
+        return $this->hasMany(MenuItemImage::class);
+    }
+}
