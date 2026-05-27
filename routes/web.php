@@ -93,12 +93,13 @@ Route::middleware(['auth', 'owner'])->group(function () {
     Route::delete('/owner/menu/image/{id}', [MenuItemController::class, 'deleteImage'])
         ->name('owner.menu.image.delete');
     //to display menu itmes
-    Route::get('/restaurant/{slug}', [RestaurantController::class, 'show'])
-        ->name('restaurant.public');
+
     //for QR page 
     Route::get('/owner/qr', [QrController::class, 'index'])
         ->name('owner.qr.index');
     Route::get('/download-qr/{id}', [QrController::class, 'download'])->name('qr.download');
 });
+Route::get('/restaurant/{slug}', [RestaurantController::class, 'show'])
+    ->name('restaurant.public');
 
 require __DIR__ . '/auth.php';
