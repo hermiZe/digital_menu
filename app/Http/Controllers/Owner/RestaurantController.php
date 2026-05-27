@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Restaurant;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class RestaurantController extends Controller
@@ -19,16 +20,28 @@ class RestaurantController extends Controller
 
     public function create()
     {
+        // If owner already has a restaurant, redirect away
+        if (Auth::user()->restaurant) {
+            return redirect()->route('owner.restaurant.index')
+                ->with('info', 'You already have a restaurant. You can edit it below.');
+        }
+
         return view('owner.restaurant.create');
     }
 
     public function store(Request $request)
     {
+        // If owner already has a restaurant, block the request
+        if (Auth::user()->restaurant) {
+            return redirect()->route('owner.restaurant.index')
+                ->with('info', 'You already have a restaurant.');
+        }
+
         $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
+            'name'        => 'required|string|max:255',
+            'location'    => 'required|string|max:255',
             'description' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'logo'        => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         $logoPath = null;
@@ -38,57 +51,71 @@ class RestaurantController extends Controller
         }
 
         Restaurant::create([
-            'user_id' => Auth::id(),
-            'name' => $request->name,
-            'slug' => Str::slug($request->name),
-            'location' => $request->location,
+            'user_id'     => Auth::id(),
+            'name'        => $request->name,
+            'slug'        => Str::slug($request->name),
+            'location'    => $request->location,
             'description' => $request->description,
-            'logo' => $logoPath,
+            'logo'        => $logoPath,
         ]);
-        return redirect()->route('owner.restaurant.index')->with('success', 'Restaurant created successfully!');
+
+        return redirect()->route('owner.restaurant.index')
+            ->with('success', 'Restaurant created successfully!');
     }
+
     public function edit()
     {
         $restaurant = Auth::user()->restaurant;
 
+        // If no restaurant yet, redirect to create
+        if (!$restaurant) {
+            return redirect()->route('owner.restaurant.create')
+                ->with('info', 'Please create your restaurant first.');
+        }
+
         return view('owner.restaurant.edit', compact('restaurant'));
     }
 
-
     public function update(Request $request)
     {
-        $restaurant = auth::user()->restaurant;
+        $restaurant = Auth::user()->restaurant;
+
+        if (!$restaurant) {
+            return redirect()->route('owner.restaurant.create');
+        }
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
+            'name'        => 'required|string|max:255',
+            'location'    => 'required|string|max:255',
             'description' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'logo'        => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Handle logo update
+        // If a new logo is uploaded, delete the old one first
         if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('restaurants', 'public');
-            $restaurant->logo = $logoPath;
+            if ($restaurant->logo) {
+                Storage::disk('public')->delete($restaurant->logo);
+            }
+            $restaurant->logo = $request->file('logo')
+                ->store('restaurants', 'public');
         }
 
         $restaurant->update([
-            'name' => $request->name,
-            'slug' => Str::slug($request->name),
-            'location' => $request->location,
+            'name'        => $request->name,
+            'slug'        => Str::slug($request->name),
+            'location'    => $request->location,
             'description' => $request->description,
-            'logo' => $restaurant->logo,
+            'logo'        => $restaurant->logo,
         ]);
 
         return redirect()->route('owner.restaurant.index')
             ->with('success', 'Restaurant updated successfully!');
     }
+
     public function show(string $slug)
     {
         $restaurant = Restaurant::where('slug', $slug)
-            ->with([
-                'categories.menuItems.images'
-            ])
+            ->with(['categories.menuItems.images'])
             ->firstOrFail();
 
         return view('public.menu', compact('restaurant'));

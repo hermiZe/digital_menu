@@ -17,6 +17,7 @@ class Restaurant extends Model
         'location',
         'description',
         'logo',
+        'is_active',
     ];
     /**
      * Get the user that owns the restaurant.

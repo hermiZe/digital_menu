@@ -13,7 +13,7 @@ class MenuItem extends Model
         'slug',
         'price',
         'ingredients',
-        'description',
+        'is_available',
     ];
 
     public function category()

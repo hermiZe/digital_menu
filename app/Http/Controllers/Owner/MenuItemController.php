@@ -16,23 +16,20 @@ class MenuItemController extends Controller
     {
         $restaurant = Auth::user()->restaurant;
 
-        // No restaurant exists
         if (!$restaurant) {
-
             return view('owner.menu.index', [
-                'menuItems' => collect(),
+                'menuItems'     => collect(),
                 'hasRestaurant' => false
             ]);
         }
 
-        // Load menu items
         $menuItems = $restaurant
             ->menuItems()
             ->with('images', 'category')
             ->get();
 
         return view('owner.menu.index', [
-            'menuItems' => $menuItems,
+            'menuItems'     => $menuItems,
             'hasRestaurant' => true
         ]);
     }
@@ -53,50 +50,50 @@ class MenuItemController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
+            'name'        => 'required',
+            'price'       => 'required|numeric',
             'category_id' => 'required',
             'ingredients' => 'nullable|string',
-            'images.*' => 'image|mimes:jpg,jpeg,png|max:2048'
+            'images.*'    => 'image|mimes:jpg,jpeg,png|max:2048'
         ]);
 
         $restaurant = Auth::user()->restaurant;
 
-        $baseSlug = Str::slug($request->name);
-        $slug = $baseSlug;
-        $count = 1;
+        // Verify the category belongs to this owner's restaurant
+        $restaurant->categories()->findOrFail($request->category_id);
 
-        while (\App\Models\MenuItem::where('slug', $slug)->exists()) {
+        $baseSlug = Str::slug($request->name);
+        $slug     = $baseSlug;
+        $count    = 1;
+
+        while (MenuItem::where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $count;
             $count++;
         }
 
         $menuItem = MenuItem::create([
             'restaurant_id' => $restaurant->id,
-            'category_id' => $request->category_id,
-            'name' => $request->name,
-            'slug' => $slug,
-            'price' => $request->price,
-            'ingredients' => $request->ingredients,
-            // 'description' => $request->description,
+            'category_id'   => $request->category_id,
+            'name'          => $request->name,
+            'slug'          => $slug,
+            'price'         => $request->price,
+            'ingredients'   => $request->ingredients,
         ]);
 
-        // MULTIPLE IMAGES
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $path = $image->store('menu_items', 'public');
-
-                $menuItem->images()->create([
-                    'image_path' => $path
-                ]);
+                $menuItem->images()->create(['image_path' => $path]);
             }
         }
 
-        return redirect()->route('owner.menu.index');
+        return redirect()->route('owner.menu.index')
+            ->with('success', 'Menu item created!');
     }
+
     public function edit(int $id)
     {
-        $restaurant = auth::user()->restaurant;
+        $restaurant = Auth::user()->restaurant;
 
         $menuItem = $restaurant->menuItems()
             ->with('images')
@@ -106,25 +103,29 @@ class MenuItemController extends Controller
 
         return view('owner.menu.edit', compact('menuItem', 'categories'));
     }
+
     public function update(Request $request, int $id)
     {
-        $restaurant = auth::user()->restaurant;
+        $restaurant = Auth::user()->restaurant;
 
         $menuItem = $restaurant->menuItems()->findOrFail($id);
 
+        // Validation first
         $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
+            'name'        => 'required',
+            'price'       => 'required|numeric',
             'category_id' => 'required',
-            'images.*' => 'image|mimes:jpg,jpeg,png|max:2048'
+            'images.*'    => 'image|mimes:jpg,jpeg,png|max:2048'
         ]);
 
-        // 🔥 UNIQUE SLUG LOGIC
-        $baseSlug = Str::slug($request->name);
-        $slug = $baseSlug;
-        $count = 1;
+        // Then verify category belongs to this owner's restaurant
+        $restaurant->categories()->findOrFail($request->category_id);
 
-        while (\App\Models\MenuItem::where('slug', $slug)
+        $baseSlug = Str::slug($request->name);
+        $slug     = $baseSlug;
+        $count    = 1;
+
+        while (MenuItem::where('slug', $slug)
             ->where('id', '!=', $menuItem->id)
             ->exists()
         ) {
@@ -133,50 +134,70 @@ class MenuItemController extends Controller
         }
 
         $menuItem->update([
-            'name' => $request->name,
-            'slug' => $slug,
-            'price' => $request->price,
+            'name'        => $request->name,
+            'slug'        => $slug,
+            'price'       => $request->price,
             'category_id' => $request->category_id,
             'ingredients' => $request->ingredients,
-
-
         ]);
 
-        // ADD NEW IMAGES
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $path = $image->store('menu_items', 'public');
-
-                $menuItem->images()->create([
-                    'image_path' => $path
-                ]);
+                $menuItem->images()->create(['image_path' => $path]);
             }
         }
 
         return redirect()->route('owner.menu.index')
             ->with('success', 'Menu updated!');
     }
+
     public function destroy(int $id)
     {
-        $restaurant = auth::user()->restaurant;
+        $restaurant = Auth::user()->restaurant;
 
         $menuItem = $restaurant->menuItems()->findOrFail($id);
 
-        $menuItem->delete(); // images auto-delete (cascade)
+        $menuItem->delete();
 
         return back()->with('success', 'Deleted successfully');
     }
 
-
     public function deleteImage(int $id)
     {
-        $image = MenuItemImage::findOrFail($id);
+        $image      = MenuItemImage::findOrFail($id);
+        $restaurant = Auth::user()->restaurant;
 
-        // delete file
+        if (!$restaurant) {
+            abort(403);
+        }
+
+        $belongsToOwner = $restaurant
+            ->menuItems()
+            ->where('id', $image->menu_item_id)
+            ->exists();
+
+        if (!$belongsToOwner) {
+            abort(403);
+        }
+
         Storage::disk('public')->delete($image->image_path);
-
         $image->delete();
 
         return back()->with('success', 'Image removed');
+    }
+    public function toggleAvailability(int $id)
+    {
+        $restaurant = Auth::user()->restaurant;
+
+        $menuItem = $restaurant->menuItems()->findOrFail($id);
+
+        $menuItem->update([
+            'is_available' => !$menuItem->is_available
+        ]);
+
+        $status = $menuItem->is_available ? 'available' : 'unavailable';
+
+        return back()->with('success', "\"$menuItem->name\" marked as $status.");
     }
 }
