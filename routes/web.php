@@ -89,6 +89,8 @@ Route::middleware(['auth', 'owner'])->group(function () {
 
     Route::delete('/owner/menu/{id}', [MenuItemController::class, 'destroy'])
         ->name('owner.menu.destroy');
+    Route::patch('/owner/menu/{id}/toggle-availability', [MenuItemController::class, 'toggleAvailability'])
+        ->name('owner.menu.toggle');
 
     // delete single image
     Route::delete('/owner/menu/image/{id}', [MenuItemController::class, 'deleteImage'])
