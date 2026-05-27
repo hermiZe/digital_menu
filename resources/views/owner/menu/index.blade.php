@@ -96,13 +96,33 @@
 
                         </div>
 
+                        {{-- AVAILABILITY BADGE --}}
+                        <div class="px-4 pb-2">
+                            <span
+                                class="text-xs px-2 py-1 rounded-full font-medium
+        {{ $item->is_available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-500' }}">
+                                {{ $item->is_available ? 'Available' : 'Unavailable' }}
+                            </span>
+                        </div>
+
                         {{-- FOOTER ACTIONS --}}
-                        <div class="border-t p-3 flex justify-between">
+                        <div class="border-t p-3 flex justify-between items-center">
 
                             <a href="{{ route('owner.menu.edit', $item->id) }}"
                                 class="text-sm text-yellow-500 hover:underline">
                                 Edit
                             </a>
+
+                            {{-- TOGGLE AVAILABILITY --}}
+                            <form action="{{ route('owner.menu.toggle', $item->id) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+
+                                <button type="submit"
+                                    class="text-sm {{ $item->is_available ? 'text-orange-400' : 'text-green-500' }} hover:underline">
+                                    {{ $item->is_available ? 'Mark Unavailable' : 'Mark Available' }}
+                                </button>
+                            </form>
 
                             <form action="{{ route('owner.menu.destroy', $item->id) }}" method="POST">
                                 @csrf
@@ -136,7 +156,6 @@
                     class="bg-red-500 text-white px-5 py-2 rounded hover:bg-red-600">
                     Add Menu Item
                 </a>
-
             </div>
         @endif
     @endif

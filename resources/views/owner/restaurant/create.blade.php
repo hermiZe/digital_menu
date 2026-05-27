@@ -1,21 +1,94 @@
 @extends('owner.layout')
 
 @section('content')
-    <h2 class="text-xl font-bold mb-4">Create Restaurant</h2>
+    <h1 class="text-2xl font-bold mb-6">Create Restaurant</h1>
 
     <form method="POST" action="{{ route('owner.restaurant.store') }}" enctype="multipart/form-data">
         @csrf
 
-        {{-- NAME --}}
-        <input type="text" name="name" placeholder="Restaurant Name" class="border p-2 w-full mb-3" required>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-        {{-- LOCATION --}}
-        <input type="text" name="location" placeholder="Location" class="border p-2 w-full mb-3" required>
+            {{-- LEFT: MAIN INFO --}}
+            <div class="md:col-span-2 bg-white shadow rounded p-6">
 
-        {{-- DESCRIPTION --}}
-        <textarea name="description" placeholder="Description" class="border p-2 w-full mb-3"></textarea>
-        <input type="file" name="logo">
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">
+                    Restaurant Information
+                </h2>
 
-        <button type="submit">Save</button>
+                {{-- NAME --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">
+                        Restaurant Name
+                    </label>
+                    <input type="text" name="name" value="{{ old('name') }}"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+                               focus:outline-none focus:border-red-500
+                               @error('name') border-red-500 @enderror"
+                        required>
+                    @error('name')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- LOCATION --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">
+                        Location
+                    </label>
+                    <input type="text" name="location" value="{{ old('location') }}"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+                               focus:outline-none focus:border-red-500
+                               @error('location') border-red-500 @enderror"
+                        required>
+                    @error('location')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- DESCRIPTION --}}
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">
+                        Description
+                    </label>
+                    <textarea name="description" rows="5"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+                               focus:outline-none focus:border-red-500">{{ old('description') }}</textarea>
+                </div>
+
+            </div>
+
+            {{-- RIGHT: LOGO + ACTION --}}
+            <div class="bg-white shadow rounded p-6">
+
+                <h2 class="text-lg font-semibold mb-4 text-gray-700">
+                    Logo & Actions
+                </h2>
+
+                {{-- LOGO UPLOAD --}}
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-600 mb-1">
+                        Upload Logo
+                    </label>
+                    <input type="file" name="logo" class="w-full border border-gray-300 rounded px-3 py-2 bg-white">
+                    @error('logo')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- SUBMIT --}}
+                <button type="submit" class="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600">
+                    Create Restaurant
+                </button>
+
+                {{-- CANCEL --}}
+                <a href="{{ route('owner.restaurant.index') }}"
+                    class="block text-center mt-3 text-sm text-gray-500 hover:text-gray-700">
+                    Cancel
+                </a>
+
+            </div>
+
+        </div>
+
     </form>
 @endsection

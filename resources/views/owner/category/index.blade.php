@@ -21,6 +21,18 @@
             </div>
         </div>
     @else
+        {{-- FLASH MESSAGES --}}
+        @if (session('success'))
+            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('info'))
+            <div class="mb-4 bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded">
+                {{ session('info') }}
+            </div>
+        @endif
         {{-- HEADER --}}
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold">Categories</h1>
