@@ -7,6 +7,7 @@ use App\Http\Controllers\Owner\RestaurantController;
 use App\Http\Controllers\Owner\CategoryController;
 use App\Http\Controllers\Owner\MenuItemController;
 use App\Http\Controllers\Owner\QrController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -98,6 +99,11 @@ Route::middleware(['auth', 'owner'])->group(function () {
     Route::get('/owner/qr', [QrController::class, 'index'])
         ->name('owner.qr.index');
     Route::get('/download-qr/{id}', [QrController::class, 'download'])->name('qr.download');
+});
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('admin.dashboard');
 });
 Route::get('/restaurant/{slug}', [RestaurantController::class, 'show'])
     ->name('restaurant.public');
