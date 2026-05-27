@@ -25,4 +25,9 @@ class MenuItem extends Model
     {
         return $this->hasMany(MenuItemImage::class);
     }
+
+    public function restaurant()
+    {
+        return $this->belongsTo(Restaurant::class);
+    }
 }

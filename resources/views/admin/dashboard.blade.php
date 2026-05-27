@@ -1,76 +1,124 @@
-<!DOCTYPE html>
-<html>
+@extends('admin.layout')
 
-<head>
-    <title>Admin Dashboard</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Dashboard')
 
-<body class="bg-gray-100">
+@section('content')
 
-    <div class="flex min-h-screen">
+    <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
 
-        {{-- SIDEBAR --}}
-        <aside class="w-64 bg-white shadow-md p-5">
+    {{-- STAT CARDS --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
 
-            <h2 class="text-xl font-bold text-red-500 mb-6">
-                Admin Panel
-            </h2>
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-red-500">
+            <p class="text-sm text-gray-500 mb-1">Total Owners</p>
+            <p class="text-3xl font-bold text-gray-800">{{ $totalOwners }}</p>
+        </div>
 
-            <ul class="space-y-3 text-gray-700">
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-red-500">
+            <p class="text-sm text-gray-500 mb-1">Total Restaurants</p>
+            <p class="text-3xl font-bold text-gray-800">{{ $totalRestaurants }}</p>
+        </div>
 
-                <li>
-                    <a href="{{ route('admin.dashboard') }}" class="hover:text-red-500">
-                        Dashboard
-                    </a>
-                </li>
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-red-500">
+            <p class="text-sm text-gray-500 mb-1">Total Menu Items</p>
+            <p class="text-3xl font-bold text-gray-800">{{ $totalMenuItems }}</p>
+        </div>
 
-                {{-- LOGOUT --}}
-                <li class="pt-6">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="text-red-500 hover:text-red-700 font-semibold">
-                            Logout
-                        </button>
-                    </form>
-                </li>
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-green-500">
+            <p class="text-sm text-gray-500 mb-1">Active Restaurants</p>
+            <p class="text-3xl font-bold text-green-600">{{ $activeRestaurants }}</p>
+        </div>
 
-            </ul>
-
-        </aside>
-
-        {{-- MAIN CONTENT --}}
-        <main class="flex-1 p-6">
-
-            <h1 class="text-2xl font-bold mb-6">Admin Dashboard</h1>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-                <div class="bg-white p-4 shadow rounded">
-                    <h3 class="text-gray-500">Total Owners</h3>
-                    <p class="text-2xl font-bold text-red-500">
-                        {{ $totalOwners }}
-                    </p>
-                </div>
-
-                <div class="bg-white p-4 shadow rounded">
-                    <h3 class="text-gray-500">Total Restaurants</h3>
-                    <p class="text-2xl font-bold text-red-500">
-                        {{ $totalRestaurants }}
-                    </p>
-                </div>
-
-                <div class="bg-white p-4 shadow rounded">
-                    <h3 class="text-gray-500">Platform Status</h3>
-                    <p class="text-green-600 font-bold">Active</p>
-                </div>
-
-            </div>
-
-        </main>
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-gray-400">
+            <p class="text-sm text-gray-500 mb-1">Inactive Restaurants</p>
+            <p class="text-3xl font-bold text-gray-400">{{ $inactiveRestaurants }}</p>
+        </div>
 
     </div>
 
-</body>
+    {{-- RECENT ACTIVITY --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-</html>
+        {{-- RECENT OWNERS --}}
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+
+            <div class="px-5 py-4 border-b">
+                <h2 class="font-semibold text-gray-700">Recent Owners</h2>
+            </div>
+
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-gray-500">
+                    <tr>
+                        <th class="px-5 py-3 text-left">Name</th>
+                        <th class="px-5 py-3 text-left">Email</th>
+                        <th class="px-5 py-3 text-left">Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($recentOwners as $owner)
+                        <tr class="border-t hover:bg-gray-50">
+                            <td class="px-5 py-3 font-medium text-gray-800">
+                                {{ $owner->name }}
+                            </td>
+                            <td class="px-5 py-3 text-gray-500">
+                                {{ $owner->email }}
+                            </td>
+                            <td class="px-5 py-3 text-gray-400">
+                                {{ $owner->created_at->diffForHumans() }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+        </div>
+
+        {{-- RECENT RESTAURANTS --}}
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+
+            <div class="px-5 py-4 border-b">
+                <h2 class="font-semibold text-gray-700">Recent Restaurants</h2>
+            </div>
+
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-gray-500">
+                    <tr>
+                        <th class="px-5 py-3 text-left">Name</th>
+                        <th class="px-5 py-3 text-left">Owner</th>
+                        <th class="px-5 py-3 text-left">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($recentRestaurants as $restaurant)
+                        <tr class="border-t hover:bg-gray-50">
+                            <td class="px-5 py-3 font-medium text-gray-800">
+                                {{ $restaurant->name }}
+                            </td>
+                            <td class="px-5 py-3 text-gray-500">
+                                {{ $restaurant->user->name }}
+                            </td>
+                            <td class="px-5 py-3">
+                                @if ($restaurant->is_active)
+                                    <span
+                                        class="bg-green-100 text-green-700
+                                                 text-xs px-2 py-1 rounded-full">
+                                        Active
+                                    </span>
+                                @else
+                                    <span
+                                        class="bg-red-100 text-red-500
+                                                 text-xs px-2 py-1 rounded-full">
+                                        Inactive
+                                    </span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+@endsection

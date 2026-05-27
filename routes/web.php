@@ -8,6 +8,9 @@ use App\Http\Controllers\Owner\CategoryController;
 use App\Http\Controllers\Owner\MenuItemController;
 use App\Http\Controllers\Owner\QrController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OwnerController as AdminOwnerController;
+use App\Http\Controllers\Admin\RestaurantController as AdminRestaurantController;
+use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -20,14 +23,6 @@ Route::get('/', function () {
 */
 Route::middleware(['auth'])->group(function () {
 
-    /*
-    | Owner Dashboard
-    */
-    // Route::get('/owner/dashboard', [DashboardController::class, 'index'])
-    //     ->name('owner.dashboard');
-
-
-    /* Profile Routes*/
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -106,6 +101,21 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
+    // Placeholders — we will build these next
+    Route::get('/owners', [AdminOwnerController::class, 'index'])
+        ->name('admin.owners.index');
+
+    Route::delete('/owners/{id}', [AdminOwnerController::class, 'destroy'])
+        ->name('admin.owners.destroy');
+
+    Route::get('/restaurants', [AdminRestaurantController::class, 'index'])
+        ->name('admin.restaurants.index');
+
+    Route::patch('/restaurants/{id}/toggle-status', [AdminRestaurantController::class, 'toggleStatus'])
+        ->name('admin.restaurants.toggle');
+
+    Route::get('/menu-items', [AdminMenuItemController::class, 'index'])
+        ->name('admin.menuitems.index');
 });
 Route::get('/restaurant/{slug}', [RestaurantController::class, 'show'])
     ->name('restaurant.public');
