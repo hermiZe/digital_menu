@@ -40,22 +40,18 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role'     => 'owner',
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        $user = Auth::user();
-
-        if ($user->role === 'owner') {
-            return redirect('/owner/dashboard');
-        }
-
+        // Redirect based on role
         if ($user->role === 'admin') {
-            return redirect('/admin/dashboard');
+            return redirect()->route('admin.dashboard');
         }
 
-        return redirect('/'); // fallback
+        return redirect()->route('owner.dashboard');
     }
 }
