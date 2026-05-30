@@ -22,20 +22,49 @@
         </div>
     @else
         {{-- HEADER --}}
-        <div class="flex justify-between items-center mb-6">
+        <div class="flex justify-between items-center mb-4">
             <h1 class="text-2xl font-bold">Menu Items</h1>
-
-            <a href="{{ route('owner.menu.create') }}" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-                + Add Menu Item
+            <a href="{{ route('owner.menu.create') }}"
+                class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 text-sm">
+                + Add Item
             </a>
         </div>
+
+        {{-- SEARCH BAR --}}
+        <div class="bg-white shadow rounded-lg p-4 mb-6">
+            <div class="flex items-center gap-3">
+
+                <div class="relative flex-1">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="menuSearch" placeholder="Search menu items by name..."
+                        class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg
+                       text-sm focus:outline-none focus:border-red-500">
+                </div>
+
+                <div class="text-sm text-gray-400" id="searchCount"></div>
+
+            </div>
+        </div>
+
+        {{-- FLASH MESSAGES --}}
+        @if (session('success'))
+            <div class="mb-4 bg-green-100 border border-green-400
+                text-green-700 px-4 py-3 rounded">
+                {{ session('success') }}
+            </div>
+        @endif
 
         {{-- CONTENT --}}
         @if ($menuItems->count() > 0)
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 @foreach ($menuItems as $item)
-                    <div class="bg-white shadow rounded overflow-hidden">
+                    <div class="bg-white shadow rounded overflow-hidden menu-card" data-name="{{ strtolower($item->name) }}"
+                        data-category="{{ strtolower($item->category->name ?? '') }}">
 
                         {{-- IMAGE SLIDER --}}
                         <div class="relative h-40 bg-gray-100 overflow-hidden">
@@ -138,7 +167,16 @@
 
                     </div>
                 @endforeach
-
+                {{-- NO RESULTS MESSAGE --}}
+                <div id="noResultsMsg" style="display:none;" class="col-span-full text-center py-12 text-gray-400">
+                    <svg class="w-10 h-10 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <p class="text-sm font-medium text-gray-500">No items found</p>
+                    <p class="text-xs mt-1">Try a different search term</p>
+                </div>
             </div>
         @else
             {{-- EMPTY STATE --}}
@@ -159,6 +197,42 @@
             </div>
         @endif
     @endif
+
+    <script>
+        const searchInput = document.getElementById('menuSearch');
+        const searchCount = document.getElementById('searchCount');
+        const cards = document.querySelectorAll('.menu-card');
+        const total = cards.length;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            let visible = 0;
+
+            cards.forEach(card => {
+                const name = card.dataset.name || '';
+                const category = card.dataset.category || '';
+                const matches = !query ||
+                    name.includes(query) ||
+                    category.includes(query);
+
+                card.style.display = matches ? '' : 'none';
+                if (matches) visible++;
+            });
+
+            // Update count display
+            if (query) {
+                searchCount.textContent = visible + ' of ' + total + ' items';
+            } else {
+                searchCount.textContent = '';
+            }
+
+            // Show no results message if needed
+            const noResults = document.getElementById('noResultsMsg');
+            if (noResults) {
+                noResults.style.display = visible === 0 && query ? 'block' : 'none';
+            }
+        });
+    </script>
 @endsection
 <script>
     let sliders = {};
