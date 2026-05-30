@@ -130,7 +130,77 @@
                 </a>
             </div>
 
+            <div class="bg-white p-5 shadow rounded-lg border-l-4 border-blue-500">
+                <p class="text-sm text-gray-500 mb-1">Today's Scans</p>
+                <p class="text-3xl font-bold text-blue-600">
+                    {{ $todayScans }}
+                </p>
+                <p class="text-xs text-gray-400 mt-2">QR scans today</p>
+            </div>
+
+            <div class="bg-white p-5 shadow rounded-lg border-l-4 border-blue-500">
+                <p class="text-sm text-gray-500 mb-1">Total Scans</p>
+                <p class="text-3xl font-bold text-blue-600">
+                    {{ $totalScans }}
+                </p>
+                <p class="text-xs text-gray-400 mt-2">All time</p>
+            </div>
+
         </div>
+        {{-- QR SCAN CHART --}}
+        @if ($hasRestaurant && count($scanData) > 0)
+            <div class="bg-white shadow rounded-lg p-6 mb-6">
+
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="font-semibold text-gray-700">QR Scans — Last 7 Days</h2>
+                        <p class="text-xs text-gray-400 mt-1">
+                            How many times customers scanned your QR code
+                        </p>
+                    </div>
+                    <span class="text-sm font-bold text-blue-600">
+                        {{ array_sum(array_column($scanData, 'count')) }} total
+                    </span>
+                </div>
+
+                {{-- BAR CHART --}}
+                <div class="flex items-end gap-2 h-32">
+                    @php
+                        $maxCount = max(array_column($scanData, 'count'));
+                        $maxCount = $maxCount > 0 ? $maxCount : 1;
+                    @endphp
+
+                    @foreach ($scanData as $day)
+                        @php
+                            $height = ($day['count'] / $maxCount) * 100;
+                            $height = max($height, 4);
+                        @endphp
+                        <div class="flex-1 flex flex-col items-center gap-1">
+
+                            {{-- COUNT LABEL --}}
+                            <span class="text-xs font-bold text-blue-600">
+                                {{ $day['count'] > 0 ? $day['count'] : '' }}
+                            </span>
+
+                            {{-- BAR --}}
+                            <div class="w-full rounded-t-md transition-all"
+                                style="height: {{ $height }}%;
+                           background: {{ $day['count'] > 0 ? 'linear-gradient(to top, #2563eb, #60a5fa)' : '#e5e7eb' }};">
+                            </div>
+
+                            {{-- DATE LABEL --}}
+                            <span class="text-xs text-gray-400 text-center leading-tight">
+                                {{ $day['date'] }}
+                            </span>
+
+                        </div>
+                    @endforeach
+
+                </div>
+
+            </div>
+        @endif
+
 
         {{-- QUICK ACTIONS --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">

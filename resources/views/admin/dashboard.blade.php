@@ -33,7 +33,21 @@
             <p class="text-sm text-gray-500 mb-1">Inactive Restaurants</p>
             <p class="text-3xl font-bold text-gray-400">{{ $inactiveRestaurants }}</p>
         </div>
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-blue-500">
+            <p class="text-sm text-gray-500 mb-1">QR Scans Today</p>
+            <p class="text-3xl font-bold text-blue-600">
+                {{ $totalScansToday }}
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Across all restaurants</p>
+        </div>
 
+        <div class="bg-white p-5 shadow rounded-lg border-l-4 border-blue-500">
+            <p class="text-sm text-gray-500 mb-1">Total QR Scans</p>
+            <p class="text-3xl font-bold text-blue-600">
+                {{ $totalScansAllTime }}
+            </p>
+            <p class="text-xs text-gray-400 mt-1">All time platform wide</p>
+        </div>
     </div>
 
     {{-- RECENT ACTIVITY --}}

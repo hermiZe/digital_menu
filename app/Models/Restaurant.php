@@ -40,4 +40,8 @@ class Restaurant extends Model
     {
         return $this->hasMany(MenuItem::class);
     }
+    public function qrScans()
+    {
+        return $this->hasMany(QrScan::class);
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\Restaurant;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\QrScan;
 
 class RestaurantController extends Controller
 {
@@ -129,6 +130,11 @@ class RestaurantController extends Controller
             ->with(['categories.menuItems.images'])
             ->firstOrFail();
 
+        // Log the scan — one record per visit
+        QrScan::create([
+            'restaurant_id' => $restaurant->id,
+            'scanned_date'  => now()->toDateString(),
+        ]);
         return view('public.menu', compact('restaurant'));
     }
 }
