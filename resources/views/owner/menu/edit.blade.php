@@ -79,8 +79,14 @@
                 </div>
 
                 <button type="submit" class="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600">
-                    Update Menu Item
+                    Update Item
                 </button>
+
+                <a href="{{ route('owner.menu.index') }}"
+                    class="block text-center mt-3 text-sm text-gray-500
+           hover:text-gray-700">
+                    Cancel
+                </a>
 
             </div>
 

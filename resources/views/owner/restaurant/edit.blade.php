@@ -135,6 +135,11 @@
                     Update Restaurant
                 </button>
 
+                <a href="{{ route('owner.restaurant.index') }}"
+                    class="block text-center mt-3 text-sm text-gray-500 hover:text-gray-700">
+                    Cancel
+                </a>
+
             </div>
 
         </div>
