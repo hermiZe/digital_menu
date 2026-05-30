@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('restaurants', function (Blueprint $table) {
+            $table->string('opening_hours')->nullable()->after('description');
+            $table->string('instagram')->nullable()->after('opening_hours');
+            $table->string('tiktok')->nullable()->after('instagram');
+            $table->text('branches')->nullable()->after('tiktok');
+        });
+
+        Schema::table('menu_items', function (Blueprint $table) {
+            $table->string('video_link')->nullable()->after('ingredients');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('restaurants', function (Blueprint $table) {
+            $table->dropColumn([
+                'opening_hours',
+                'instagram',
+                'tiktok',
+                'branches',
+            ]);
+        });
+
+        Schema::table('menu_items', function (Blueprint $table) {
+            $table->dropColumn('video_link');
+        });
+    }
+};

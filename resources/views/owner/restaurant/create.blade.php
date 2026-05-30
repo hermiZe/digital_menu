@@ -54,6 +54,60 @@
                         class="w-full border border-gray-300 rounded px-3 py-2
                                focus:outline-none focus:border-red-500">{{ old('description') }}</textarea>
                 </div>
+                {{-- PHONE --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">Phone Number</label>
+                    <input type="text" name="phone" value="{{ old('phone') }}" placeholder="e.g. +251 91 234 5678"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">
+                </div>
+
+                {{-- WEBSITE --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">Website</label>
+                    <input type="text" name="website" value="{{ old('website') }}"
+                        placeholder="e.g. https://yourrestaurant.com"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">
+                </div>
+
+                {{-- OPENING HOURS --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">Opening Hours</label>
+                    <input type="text" name="opening_hours" value="{{ old('opening_hours') }}"
+                        placeholder="e.g. Mon-Sat: 8AM - 10PM"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">
+                </div>
+
+                {{-- INSTAGRAM --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">Instagram Link</label>
+                    <input type="text" name="instagram" value="{{ old('instagram') }}"
+                        placeholder="e.g. https://instagram.com/yourrestaurant"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">
+                </div>
+
+                {{-- TIKTOK --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">TikTok Link</label>
+                    <input type="text" name="tiktok" value="{{ old('tiktok') }}"
+                        placeholder="e.g. https://tiktok.com/@yourrestaurant"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">
+                </div>
+
+                {{-- BRANCHES --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">
+                        Branches
+                        <span class="text-gray-400 font-normal">(optional)</span>
+                    </label>
+                    <textarea name="branches" rows="3" placeholder="e.g. Branch 1: Bole, Branch 2: Kazanchis"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">{{ old('branches') }}</textarea>
+                </div>
 
             </div>
 

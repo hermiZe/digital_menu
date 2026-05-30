@@ -78,6 +78,7 @@ class MenuItemController extends Controller
             'slug'          => $slug,
             'price'         => $request->price,
             'ingredients'   => $request->ingredients,
+            'video_link'    => $request->video_link,
         ]);
 
         if ($request->hasFile('images')) {
@@ -139,6 +140,7 @@ class MenuItemController extends Controller
             'price'       => $request->price,
             'category_id' => $request->category_id,
             'ingredients' => $request->ingredients,
+            'video_link'  => $request->video_link,
         ]);
 
         if ($request->hasFile('images')) {

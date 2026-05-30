@@ -13,9 +13,9 @@ class MenuItem extends Model
         'slug',
         'price',
         'ingredients',
+        'video_link',
         'is_available',
     ];
-
     public function category()
     {
         return $this->belongsTo(Category::class);

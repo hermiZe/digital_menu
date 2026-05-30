@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <title>@yield('title', 'Dashboard') — My Restaurant</title>
+    <title>@yield('title', 'Dashboard') My Restaurant</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -27,12 +27,12 @@
                             <img src="{{ asset('storage/' . $sidebarRestaurant->logo) }}"
                                 class="w-full h-full object-cover">
                         </div>
-                        <div class="min-w-0">
+                        {{-- <div class="min-w-0">
                             <h2 class="text-sm font-bold text-gray-800 leading-tight truncate">
                                 {{ $sidebarRestaurant->name }}
                             </h2>
                             <p class="text-xs text-gray-400">Owner Panel</p>
-                        </div>
+                        </div> --}}
                     </div>
                 @elseif ($sidebarRestaurant)
                     <div class="flex items-center gap-3">

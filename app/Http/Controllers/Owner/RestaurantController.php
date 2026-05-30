@@ -51,12 +51,18 @@ class RestaurantController extends Controller
         }
 
         Restaurant::create([
-            'user_id'     => Auth::id(),
-            'name'        => $request->name,
-            'slug'        => Str::slug($request->name),
-            'location'    => $request->location,
-            'description' => $request->description,
-            'logo'        => $logoPath,
+            'user_id'       => Auth::id(),
+            'name'          => $request->name,
+            'slug'          => Str::slug($request->name),
+            'location'      => $request->location,
+            'phone'         => $request->phone,
+            'website'       => $request->website,
+            'description'   => $request->description,
+            'opening_hours' => $request->opening_hours,
+            'instagram'     => $request->instagram,
+            'tiktok'        => $request->tiktok,
+            'branches'      => $request->branches,
+            'logo'          => $logoPath,
         ]);
 
         return redirect()->route('owner.restaurant.index')
@@ -101,13 +107,18 @@ class RestaurantController extends Controller
         }
 
         $restaurant->update([
-            'name'        => $request->name,
-            'slug'        => Str::slug($request->name),
-            'location'    => $request->location,
-            'description' => $request->description,
-            'logo'        => $restaurant->logo,
+            'name'          => $request->name,
+            'slug'          => Str::slug($request->name),
+            'location'      => $request->location,
+            'phone'         => $request->phone,
+            'website'       => $request->website,
+            'description'   => $request->description,
+            'opening_hours' => $request->opening_hours,
+            'instagram'     => $request->instagram,
+            'tiktok'        => $request->tiktok,
+            'branches'      => $request->branches,
+            'logo'          => $restaurant->logo,
         ]);
-
         return redirect()->route('owner.restaurant.index')
             ->with('success', 'Restaurant updated successfully!');
     }

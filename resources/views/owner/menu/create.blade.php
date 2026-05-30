@@ -51,6 +51,20 @@
                     <textarea name="ingredients" rows="3"
                         class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-red-500"></textarea>
                 </div>
+                {{-- VIDEO LINK --}}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-600 mb-1">
+                        TikTok / Instagram Video Link
+                        <span class="text-gray-400 font-normal">(optional)</span>
+                    </label>
+                    <input type="text" name="video_link" value="{{ old('video_link') }}"
+                        placeholder="e.g. https://www.tiktok.com/@user/video/123"
+                        class="w-full border border-gray-300 rounded px-3 py-2
+               focus:outline-none focus:border-red-500">
+                    <p class="text-xs text-gray-400 mt-1">
+                        Customers can tap to watch this video from your TikTok or Instagram
+                    </p>
+                </div>
 
             </div>
 

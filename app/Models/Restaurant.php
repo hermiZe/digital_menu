@@ -15,7 +15,13 @@ class Restaurant extends Model
         'name',
         'slug',
         'location',
+        'phone',
+        'website',
         'description',
+        'opening_hours',
+        'instagram',
+        'tiktok',
+        'branches',
         'logo',
         'is_active',
     ];

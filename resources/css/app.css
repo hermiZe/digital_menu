@@ -2,3 +2,4 @@
 @tailwind components;
 @tailwind utilities;
 @import "./custom.css";
+@import "./publicMenu.css";
