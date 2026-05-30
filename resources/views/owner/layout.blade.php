@@ -154,15 +154,19 @@
             <div class="p-5 border-t flex-shrink-0">
 
                 <p class="text-xs text-gray-400 mb-1">Logged in as</p>
-                <p class="text-sm font-medium text-gray-700 mb-3 truncate">
+
+                {{-- PROFILE LINK --}}
+                <a href="{{ route('owner.profile') }}"
+                    class="block text-sm font-medium mb-3 truncate
+               {{ request()->routeIs('owner.profile') ? 'text-red-500' : 'text-gray-700 hover:text-red-500' }}">
                     {{ auth()->user()->name }}
-                </p>
+                </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
                         class="w-full text-left text-sm text-red-500
-                               hover:text-red-700 font-semibold">
+                   hover:text-red-700 font-semibold">
                         Logout
                     </button>
                 </form>
