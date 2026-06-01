@@ -4,6 +4,8 @@
 <head>
     <title>@yield('title', 'Dashboard') My Restaurant</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
 </head>
 
 <body class="bg-gray-100 overflow-hidden">
